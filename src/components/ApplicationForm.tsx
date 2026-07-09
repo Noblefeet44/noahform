@@ -201,13 +201,10 @@ function YesNoGroup({
 }
 
 function CheckboxGrid({
-  items, selected, onToggle, columns = 2,
-}: { items: string[]; selected: string[]; onToggle: (item: string) => void; columns?: number }) {
+  items, selected, onToggle,
+}: { items: string[]; selected: string[]; onToggle: (item: string) => void }) {
   return (
-    <div
-      className="grid gap-2"
-      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-    >
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {items.map((item) => {
         const checked = selected.includes(item);
         return (
@@ -223,14 +220,14 @@ function CheckboxGrid({
               aria-checked={checked}
             />
             <span
-              className="w-4 h-4 rounded flex-shrink-0 border-2 flex items-center justify-center transition-all"
+              className="w-5 h-5 rounded flex-shrink-0 border-2 flex items-center justify-center transition-all"
               style={{
                 borderColor: checked ? '#1e3b8a' : 'var(--input-border)',
                 backgroundColor: checked ? '#1e3b8a' : 'transparent',
               }}
             >
               {checked && (
-                <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                <svg className="w-3 h-3 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path d="M1 5l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               )}
@@ -254,7 +251,7 @@ function ProgressIndicator({ form }: { form: FormData }) {
   const pct = Math.round((filled / REQUIRED_FIELDS.length) * 100);
 
   return (
-    <div className="card p-5 mb-8 sticky top-20 z-40">
+    <div className="card p-4 mb-6 sticky top-16 z-40">
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
           Application Progress
@@ -269,9 +266,14 @@ function ProgressIndicator({ form }: { form: FormData }) {
       <div className="progress-bar-track">
         <div className="progress-bar-fill" style={{ width: `${pct}%` }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} />
       </div>
-      <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>
-        {pct < 100 ? `${REQUIRED_FIELDS.length - filled} required field${REQUIRED_FIELDS.length - filled !== 1 ? 's' : ''} remaining` : '✓ All required fields completed!'}
-      </p>
+      {pct < 100 && (
+        <p className="text-xs mt-1.5" style={{ color: 'var(--text-muted)' }}>
+          {REQUIRED_FIELDS.length - filled} field{REQUIRED_FIELDS.length - filled !== 1 ? 's' : ''} remaining
+        </p>
+      )}
+      {pct === 100 && (
+        <p className="text-xs mt-1.5 font-medium" style={{ color: '#16a34a' }}>✓ Ready to submit!</p>
+      )}
     </div>
   );
 }
@@ -605,8 +607,8 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
           />
 
           {/* Other */}
-          <div className="mt-4">
-            <label className="custom-checkbox mb-2 cursor-pointer">
+          <div className="mt-3">
+            <label className="custom-checkbox cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.services.includes('Other')}
@@ -614,14 +616,14 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
                 className="sr-only"
               />
               <span
-                className="w-4 h-4 rounded flex-shrink-0 border-2 flex items-center justify-center transition-all"
+                className="w-5 h-5 rounded flex-shrink-0 border-2 flex items-center justify-center transition-all"
                 style={{
                   borderColor: form.services.includes('Other') ? '#1e3b8a' : 'var(--input-border)',
                   backgroundColor: form.services.includes('Other') ? '#1e3b8a' : 'transparent',
                 }}
               >
                 {form.services.includes('Other') && (
-                  <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <svg className="w-3 h-3 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path d="M1 5l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
@@ -652,8 +654,8 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
           />
 
           {/* Other */}
-          <div className="mt-4">
-            <label className="custom-checkbox mb-2 cursor-pointer">
+          <div className="mt-3">
+            <label className="custom-checkbox cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.tools.includes('Other')}
@@ -661,14 +663,14 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
                 className="sr-only"
               />
               <span
-                className="w-4 h-4 rounded flex-shrink-0 border-2 flex items-center justify-center transition-all"
+                className="w-5 h-5 rounded flex-shrink-0 border-2 flex items-center justify-center transition-all"
                 style={{
                   borderColor: form.tools.includes('Other') ? '#1e3b8a' : 'var(--input-border)',
                   backgroundColor: form.tools.includes('Other') ? '#1e3b8a' : 'transparent',
                 }}
               >
                 {form.tools.includes('Other') && (
-                  <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <svg className="w-3 h-3 text-white" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                     <path d="M1 5l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
@@ -692,7 +694,7 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
         <div className="card p-6 sm:p-8 mb-6 animate-fadeInUp delay-200">
           <SectionHeader icon="🗣️" title="English Proficiency" subtitle="Rate your spoken and written English level." />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" role="radiogroup" aria-label="English proficiency level">
+          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="English proficiency level">
             {ENGLISH_OPTIONS.map((opt) => (
               <label
                 key={opt}

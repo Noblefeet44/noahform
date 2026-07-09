@@ -129,15 +129,20 @@ body {
 /* ─── Form Elements ───────────────────────────────────────────────────────── */
 .form-input {
   width: 100%;
-  padding: 0.75rem 1rem;
+  /* 16px minimum prevents iOS Safari from zooming on focus */
+  padding: 0.875rem 1rem;
   background-color: var(--input-bg);
   border: 1.5px solid var(--input-border);
   border-radius: 0.625rem;
   color: var(--text-primary);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-family: var(--font-sans);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
   outline: none;
+  /* Prevent input shrinking on mobile */
+  min-height: 48px;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .form-input:focus {
@@ -251,14 +256,18 @@ body {
   align-items: center;
   gap: 0.625rem;
   cursor: pointer;
-  padding: 0.5rem 0.75rem;
+  /* Minimum 48px height for WCAG touch targets on mobile */
+  padding: 0.75rem 1rem;
+  min-height: 48px;
   border-radius: 0.5rem;
   border: 1.5px solid var(--border-color);
   transition: all 0.15s ease;
   background: var(--input-bg);
   color: var(--text-primary);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   user-select: none;
+  /* Prevent tap highlight on mobile */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .custom-checkbox:hover,
@@ -328,8 +337,8 @@ body {
 /* ─── Scroll to Top ───────────────────────────────────────────────────────── */
 .scroll-top-btn {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
+  bottom: 1.25rem;
+  right: 1.25rem;
   width: 3rem;
   height: 3rem;
   background: linear-gradient(135deg, #1e3b8a, #2a4ea5);
@@ -343,6 +352,10 @@ body {
   box-shadow: 0 4px 15px rgba(30, 59, 138, 0.35);
   transition: all 0.3s ease;
   z-index: 50;
+  /* Minimum touch target */
+  min-width: 48px;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .scroll-top-btn:hover {

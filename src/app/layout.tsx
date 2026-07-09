@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Poppins } from 'next/font/google';
 import './globals.css';
 
@@ -16,6 +16,19 @@ const poppins = Poppins({
   variable: '--font-poppins',
   display: 'swap',
 });
+
+// ─── Viewport (mobile-first) ─────────────────────────────────────────────────
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#060d1f' },
+  ],
+};
 
 // ─── SEO Metadata ─────────────────────────────────────────────────────────────
 

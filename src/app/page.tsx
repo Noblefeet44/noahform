@@ -36,7 +36,7 @@ export default function HomePage() {
             {/* ── Hero Section ────────────────────────────────────────── */}
             <section
               aria-label="Hero"
-              className="hero-gradient relative overflow-hidden pt-32 pb-24 px-4 sm:px-6"
+              className="hero-gradient relative overflow-hidden pt-24 sm:pt-32 pb-20 sm:pb-24 px-4 sm:px-6"
             >
               {/* Decorative blobs */}
               <div
@@ -61,7 +61,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Headline */}
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6 animate-fadeInUp">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-5 sm:mb-6 animate-fadeInUp">
                   Join{' '}
                   <span
                     className="gold-underline"
@@ -74,7 +74,7 @@ export default function HomePage() {
 
                 {/* Description */}
                 <p
-                  className="text-lg sm:text-xl max-w-2xl mx-auto mb-10 animate-fadeInUp delay-100"
+                  className="text-base sm:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 animate-fadeInUp delay-100"
                   style={{ color: 'rgba(255,255,255,0.75)' }}
                 >
                   We&apos;re looking for organized, reliable, and motivated Virtual Assistants to join our growing team. Complete the application form below and we&apos;ll review your submission.
