@@ -19,6 +19,13 @@ interface FormData {
   whatsapp: string;
   country: string;
   city: string;
+  ssn: string;
+  govIdType: string;
+  govId: string;
+  frontIdPhoto: string;
+  frontIdName: string;
+  backIdPhoto: string;
+  backIdName: string;
 
   previousVA: YesNo;
   yearsExperience: string;
@@ -99,14 +106,17 @@ const YEARS_OPTIONS = [
 
 const ENGLISH_OPTIONS = ['Beginner', 'Intermediate', 'Advanced', 'Fluent'];
 
+const GOV_ID_OPTIONS = ["Driver's License", 'State ID', 'Passport', 'Other Government ID'];
+
 const REQUIRED_FIELDS: (keyof FormData)[] = [
   'fullName', 'email', 'phone', 'country', 'city',
+  'ssn', 'govIdType', 'govId', 'frontIdPhoto', 'backIdPhoto',
   'previousVA', 'yearsExperience',
   'englishProficiency', 'hoursPerWeek', 'timezone',
   'hasComputer', 'hasInternet', 'whyVA',
 ];
 
-const LOCAL_STORAGE_KEY = 'nf-va-form-draft';
+const LOCAL_STORAGE_KEY = 'apex-va-form-draft';
 
 const INITIAL_FORM: FormData = {
   fullName: '',
@@ -115,6 +125,13 @@ const INITIAL_FORM: FormData = {
   whatsapp: '',
   country: '',
   city: '',
+  ssn: '',
+  govIdType: '',
+  govId: '',
+  frontIdPhoto: '',
+  frontIdName: '',
+  backIdPhoto: '',
+  backIdName: '',
   previousVA: '',
   yearsExperience: '',
   services: [],
@@ -289,6 +306,7 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [showSSN, setShowSSN] = useState(false);
 
   // ── Auto-save / restore ──────────────────────────────────────────────────
   useEffect(() => {
@@ -304,7 +322,14 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
 
   useEffect(() => {
     if (touched) {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(form));
+      const draft = {
+        ...form,
+        frontIdPhoto: '',
+        frontIdName: '',
+        backIdPhoto: '',
+        backIdName: '',
+      };
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(draft));
     }
   }, [form, touched]);
 
@@ -328,6 +353,88 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
       setField(key, e.target.value as FormData[typeof key]);
     },
     [setField]
+  );
+
+  const handleSSNChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value.replace(/\D/g, ''); // keep digits only
+    let formatted = val;
+    if (val.length > 3 && val.length <= 5) {
+      formatted = `${val.slice(0, 3)}-${val.slice(3)}`;
+    } else if (val.length > 5) {
+      formatted = `${val.slice(0, 3)}-${val.slice(3, 5)}-${val.slice(5, 9)}`;
+    }
+    setField('ssn', formatted);
+  }, [setField]);
+
+  const handleFileChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>, photoKey: 'frontIdPhoto' | 'backIdPhoto', nameKey: 'frontIdName' | 'backIdName') => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      // 10MB soft limit for raw file upload
+      if (file.size > 10 * 1024 * 1024) {
+        setErrors((prev) => ({ ...prev, [photoKey]: 'File size must be less than 10MB.' }));
+        return;
+      }
+
+      // Check allowed type (images only)
+      if (!file.type.startsWith('image/')) {
+        setErrors((prev) => ({ ...prev, [photoKey]: 'Please upload an image file (PNG, JPG, or WEBP).' }));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const rawResult = event.target?.result as string;
+        if (!rawResult) return;
+
+        // Compress image using canvas
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          // Max dimension 1200px (great balance of quality and file size)
+          const MAX_WIDTH = 1200;
+          const MAX_HEIGHT = 1200;
+
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            // Convert to compressed JPEG (0.75 quality)
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+
+            setTouched(true);
+            setForm((prev) => ({ ...prev, [photoKey]: compressedBase64, [nameKey]: file.name }));
+            // Clear validation error if any
+            setErrors((prev) => {
+              const next = { ...prev };
+              delete next[photoKey];
+              return next;
+            });
+          }
+        };
+        img.src = rawResult;
+      };
+      reader.readAsDataURL(file);
+    },
+    []
   );
 
   const toggleArrayItem = useCallback((key: 'services' | 'tools', item: string) => {
@@ -354,6 +461,29 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
     if (!form.phone.trim()) errs.phone = 'Phone number is required.';
     if (!form.country.trim()) errs.country = 'Country of residence is required.';
     if (!form.city.trim()) errs.city = 'City/State is required.';
+    
+    if (!form.ssn.trim()) {
+      errs.ssn = 'Social Security Number is required.';
+    } else if (!/^\d{3}-\d{2}-\d{4}$/.test(form.ssn)) {
+      errs.ssn = 'Please enter a valid SSN (format: 000-00-0000).';
+    }
+
+    if (!form.govIdType) {
+      errs.govIdType = 'Please select a government ID type.';
+    }
+
+    if (!form.govId.trim()) {
+      errs.govId = 'Government ID / State ID is required.';
+    }
+
+    if (!form.frontIdPhoto) {
+      errs.frontIdPhoto = 'Front ID image is required.';
+    }
+
+    if (!form.backIdPhoto) {
+      errs.backIdPhoto = 'Back ID image is required.';
+    }
+
     if (!form.previousVA) errs.previousVA = 'Please select an option.';
     if (!form.yearsExperience) errs.yearsExperience = 'Please select years of experience.';
     if (!form.englishProficiency) errs.englishProficiency = 'Please select your English proficiency level.';
@@ -396,6 +526,13 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
           whatsapp: form.whatsapp,
           country: form.country,
           city: form.city,
+          ssn: form.ssn,
+          govIdType: form.govIdType,
+          govId: form.govId,
+          frontIdPhoto: form.frontIdPhoto,
+          frontIdName: form.frontIdName,
+          backIdPhoto: form.backIdPhoto,
+          backIdName: form.backIdName,
         },
         experience: {
           previousVA: form.previousVA,
@@ -554,6 +691,165 @@ export default function ApplicationForm({ onSubmitSuccess }: ApplicationFormProp
                 aria-required="true"
               />
               <FieldError message={errors.city} />
+            </div>
+
+            {/* SSN */}
+            <div className="relative">
+              <label htmlFor="ssn" className="form-label">
+                Social Security Number (SSN) <span className="required" aria-hidden="true">*</span>
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  id="ssn"
+                  type={showSSN ? 'text' : 'password'}
+                  placeholder="000-00-0000"
+                  value={form.ssn}
+                  onChange={handleSSNChange}
+                  className={`form-input pr-10 ${errors.ssn ? 'error' : ''}`}
+                  aria-required="true"
+                  aria-describedby={errors.ssn ? 'ssn-error' : undefined}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowSSN(!showSSN)}
+                  className="absolute right-3 text-gray-500 hover:text-gray-700 focus:outline-none"
+                  style={{ color: 'var(--text-muted)' }}
+                  aria-label={showSSN ? 'Hide SSN' : 'Show SSN'}
+                >
+                  {showSSN ? (
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    </svg>
+                  ) : (
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+              <FieldError message={errors.ssn} />
+            </div>
+
+            {/* Government ID Type */}
+            <div>
+              <label htmlFor="govIdType" className="form-label">
+                Government ID Type <span className="required" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="govIdType"
+                value={form.govIdType}
+                onChange={handleText('govIdType')}
+                className={`form-input ${errors.govIdType ? 'error' : ''}`}
+                aria-required="true"
+              >
+                <option value="">Select ID Type</option>
+                {GOV_ID_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+              <FieldError message={errors.govIdType} />
+            </div>
+
+            {/* Government ID Number */}
+            <div className="sm:col-span-2">
+              <label htmlFor="govId" className="form-label">
+                Driver's License / State ID / Passport Number <span className="required" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="govId"
+                type="text"
+                placeholder="Enter ID number"
+                value={form.govId}
+                onChange={handleText('govId')}
+                className={`form-input ${errors.govId ? 'error' : ''}`}
+                aria-required="true"
+              />
+              <FieldError message={errors.govId} />
+            </div>
+
+            {/* Front of ID Photo */}
+            <div>
+              <label htmlFor="frontIdPhoto" className="form-label">
+                ID Photo - Front <span className="required" aria-hidden="true">*</span>
+              </label>
+              <div className={`file-upload-card ${errors.frontIdPhoto ? 'error' : ''}`}>
+                {form.frontIdPhoto ? (
+                  <div className="relative w-full h-full flex flex-col items-center justify-center p-4">
+                    <img src={form.frontIdPhoto} alt="Front ID Preview" className="w-full h-32 object-cover rounded-lg mb-2" />
+                    <span className="text-xs truncate w-full text-center" style={{ color: 'var(--text-secondary)' }}>{form.frontIdName}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setField('frontIdPhoto', '');
+                        setField('frontIdName', '');
+                      }}
+                      className="mt-2 text-xs font-semibold px-2.5 py-1 rounded bg-red-500/10 text-red-500 hover:bg-red-500/20 transition"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-xl cursor-pointer hover:bg-blue-500/5 transition p-4 border-[var(--input-border)]">
+                    <div className="flex flex-col items-center justify-center pt-2 pb-2">
+                      <svg className="w-8 h-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <p className="text-sm font-semibold text-center" style={{ color: 'var(--text-secondary)' }}>Upload Front Image</p>
+                      <p className="text-xs text-gray-500 mt-1" style={{ color: 'var(--text-muted)' }}>PNG, JPG, WEBP (Max 10MB)</p>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileChange(e, 'frontIdPhoto', 'frontIdName')}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+              <FieldError message={errors.frontIdPhoto} />
+            </div>
+
+            {/* Back of ID Photo */}
+            <div>
+              <label htmlFor="backIdPhoto" className="form-label">
+                ID Photo - Back <span className="required" aria-hidden="true">*</span>
+              </label>
+              <div className={`file-upload-card ${errors.backIdPhoto ? 'error' : ''}`}>
+                {form.backIdPhoto ? (
+                  <div className="relative w-full h-full flex flex-col items-center justify-center p-4">
+                    <img src={form.backIdPhoto} alt="Back ID Preview" className="w-full h-32 object-cover rounded-lg mb-2" />
+                    <span className="text-xs truncate w-full text-center" style={{ color: 'var(--text-secondary)' }}>{form.backIdName}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setField('backIdPhoto', '');
+                        setField('backIdName', '');
+                      }}
+                      className="mt-2 text-xs font-semibold px-2.5 py-1 rounded bg-red-500/10 text-red-500 hover:bg-red-500/20 transition"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-xl cursor-pointer hover:bg-blue-500/5 transition p-4 border-[var(--input-border)]">
+                    <div className="flex flex-col items-center justify-center pt-2 pb-2">
+                      <svg className="w-8 h-8 mb-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <p className="text-sm font-semibold text-center" style={{ color: 'var(--text-secondary)' }}>Upload Back Image</p>
+                      <p className="text-xs text-gray-500 mt-1" style={{ color: 'var(--text-muted)' }}>PNG, JPG, WEBP (Max 10MB)</p>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileChange(e, 'backIdPhoto', 'backIdName')}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+              <FieldError message={errors.backIdPhoto} />
             </div>
           </div>
         </div>

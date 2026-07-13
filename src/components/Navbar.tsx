@@ -9,7 +9,7 @@ export default function Navbar() {
 
   useEffect(() => {
     // Load dark mode preference
-    const saved = localStorage.getItem('nf-dark-mode');
+    const saved = localStorage.getItem('apex-dark-mode');
     if (saved !== null) {
       setDarkMode(saved === 'true');
     } else {
@@ -23,7 +23,7 @@ export default function Navbar() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('nf-dark-mode', String(darkMode));
+    localStorage.setItem('apex-dark-mode', String(darkMode));
   }, [darkMode]);
 
   useEffect(() => {
@@ -47,13 +47,13 @@ export default function Navbar() {
             className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-sm"
             style={{ background: 'linear-gradient(135deg, #1e3b8a, #d4a800)' }}
           >
-            NF
+            AA
           </div>
           <span
             className="font-bold text-lg tracking-tight transition-colors"
             style={{ color: 'var(--text-primary)' }}
           >
-            Noah Fearnley
+            Apex Agency
           </span>
         </Link>
 

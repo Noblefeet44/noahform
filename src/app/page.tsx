@@ -67,7 +67,7 @@ export default function HomePage() {
                     className="gold-underline"
                     style={{ color: '#f0de70' }}
                   >
-                    Noah Fearnley
+                    Apex Agency
                   </span>{' '}
                   as a Virtual Assistant
                 </h1>

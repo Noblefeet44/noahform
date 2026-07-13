@@ -18,10 +18,10 @@ export default function Footer() {
               className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-xs"
               style={{ background: 'linear-gradient(135deg, #1e3b8a, #d4a800)' }}
             >
-              NF
+              AA
             </div>
             <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
-              Noah Fearnley
+              Apex Agency
             </span>
           </div>
 
@@ -57,7 +57,7 @@ export default function Footer() {
           className="text-center text-sm"
           style={{ color: 'var(--text-muted)' }}
         >
-          © {year} Noah Fearnley. All Rights Reserved.
+          © {year} Apex Agency. All Rights Reserved.
         </p>
       </div>
     </footer>

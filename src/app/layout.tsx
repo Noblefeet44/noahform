@@ -1,21 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Poppins } from 'next/font/google';
 import './globals.css';
-
-// ─── Fonts (self-hosted via next/font/google — no external requests) ─────────
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
 
 // ─── Viewport (mobile-first) ─────────────────────────────────────────────────
 
@@ -33,31 +17,31 @@ export const viewport: Viewport = {
 // ─── SEO Metadata ─────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: 'Virtual Assistant Application | Noah Fearnley',
+  title: 'Virtual Assistant Application | Apex Agency',
   description:
-    "Apply to join Noah Fearnley as a Virtual Assistant. We're looking for organized, reliable, and motivated VAs to join our growing remote team. Apply now!",
+    "Apply to join Apex Agency as a Virtual Assistant. We're looking for organized, reliable, and motivated VAs to join our growing remote team. Apply now!",
   keywords: [
     'Virtual Assistant',
     'VA Application',
     'Remote Work',
-    'Noah Fearnley',
+    'Apex Agency',
     'Work From Home',
     'Remote Job',
     'VA Jobs',
   ],
-  authors: [{ name: 'Noah Fearnley' }],
-  creator: 'Noah Fearnley',
+  authors: [{ name: 'Apex Agency' }],
+  creator: 'Apex Agency',
   openGraph: {
     type: 'website',
-    title: 'Virtual Assistant Application | Noah Fearnley',
+    title: 'Virtual Assistant Application | Apex Agency',
     description:
-      'Apply to join Noah Fearnley as a Virtual Assistant. Organized, reliable, and motivated VAs wanted.',
-    siteName: 'Noah Fearnley — VA Recruitment',
+      'Apply to join Apex Agency as a Virtual Assistant. Organized, reliable, and motivated VAs wanted.',
+    siteName: 'Apex Agency — VA Recruitment',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Virtual Assistant Application | Noah Fearnley',
-    description: "Apply now to join Noah Fearnley's growing remote VA team.",
+    title: 'Virtual Assistant Application | Apex Agency',
+    description: "Apply now to join Apex Agency's growing remote VA team.",
   },
   robots: {
     index: true,
@@ -76,7 +60,6 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${poppins.variable}`}
     >
       <head>
         {/* Dark mode init — prevents flash of wrong theme before React hydrates */}
@@ -85,7 +68,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('nf-dark-mode');
+                  var saved = localStorage.getItem('apex-dark-mode');
                   var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                   var isDark = saved !== null ? saved === 'true' : prefersDark;
                   if (isDark) document.documentElement.classList.add('dark');

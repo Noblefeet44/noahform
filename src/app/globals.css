@@ -2,6 +2,8 @@
 
 /* ─── Design Tokens ──────────────────────────────────────────────────────── */
 :root {
+  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-poppins: 'Poppins', system-ui, -apple-system, sans-serif;
   --font-sans: var(--font-inter), var(--font-poppins), system-ui, sans-serif;
 
   /* Brand Colors */
@@ -375,3 +377,20 @@ body {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
+
+/* ─── File Upload Card ────────────────────────────────────────────────────── */
+.file-upload-card {
+  position: relative;
+  background-color: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: 0.625rem;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  min-height: 10rem;
+}
+
+.file-upload-card.error {
+  border-color: #e53e3e;
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+}
+
